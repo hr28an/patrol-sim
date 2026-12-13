@@ -29,7 +29,7 @@
 - [项目仓库](https://github.com/hr28an/patrol-sim)及 [README 中的架构图](README.md#架构)
 - 本地实测截图：[控制台总览](docs/images/overview.png) · [自动巡检中的规划路线](docs/images/patrol-running.png)
 - [基础 CI](https://github.com/hr28an/patrol-sim/actions/runs/49096129758)及 [镜像浏览器验收](https://github.com/hr28an/patrol-sim/actions/runs/49096129726)
-- [课程部署报名 PR #32](https://github.com/Yhimhas/patrol-sim/pull/32)，等待工作组提供在线演示地址。
+- [课程公网演示](https://pg.talang.team/g/32/)及[工作组部署通知](https://github.com/Yhimhas/patrol-sim/pull/32#issuecomment-7673872573)
 
 ## 可继续尝试
 

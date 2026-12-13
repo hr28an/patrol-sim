@@ -4,7 +4,7 @@
 
 [![Test and container check](https://github.com/hr28an/patrol-sim/actions/workflows/ci.yml/badge.svg)](https://github.com/hr28an/patrol-sim/actions/workflows/ci.yml)
 
-**在线演示：等待课程工作组部署并提供地址。** [部署报名 PR #32](https://github.com/Yhimhas/patrol-sim/pull/32) · [成果展示](#成果展示)
+**在线演示：[打开巡迹控制台](https://pg.talang.team/g/32/)** · [成果展示](#成果展示) · [部署报名 PR #32](https://github.com/Yhimhas/patrol-sim/pull/32)
 
 ## 功能
 
@@ -67,7 +67,7 @@ GET `/api/state` 返回地图和状态。POST `/api/action` 接受 `{"action":"m
 - 2026-11-21，本机浏览器：实际点击验证手动移动、自动巡检三个点和复位。
 - 2026-11-22，GitHub Actions（Ubuntu，run [44922424754](https://github.com/hr28an/patrol-sim/actions/runs/44922424754)）：测试、JavaScript 语法检查、`docker build -t patrol-sim .`、启动容器并轮询 `http://127.0.0.1:8000/api/state`，全部步骤通过。
 - 2026-12-13，[基础 CI](https://github.com/hr28an/patrol-sim/actions/runs/49096129758)通过。[镜像发布与浏览器验收](https://github.com/hr28an/patrol-sim/actions/runs/49096129726)按报名摘要拉取并启动容器，实测目录前缀下的地图加载、手动移动、障碍提示、自动巡检、停止与重置。
-- 公网验收将在课程工作组发放展示地址后进行。
+- 2026-12-13，在[公网演示](https://pg.talang.team/g/32/)用浏览器验证地图、按钮和方向键移动、障碍阻挡、步数与电量反馈、路线显示、停止巡检、依次到达三个巡检点及重置。[工作组部署通知](https://github.com/Yhimhas/patrol-sim/pull/32#issuecomment-7673872573)。
 
 ## 成果展示
 
@@ -83,6 +83,6 @@ GET `/api/state` 返回地图和状态。POST `/api/action` 接受 `{"action":"m
 | --- | --- |
 | 基础版 | Web 页面、后端 API、二维地图、手动控制、状态反馈、本地 Git、CI 和 Docker 配置 |
 | 标准版选做 | BFS 路径规划、自动巡检与路线显示；附模拟距离和电量 |
-| 公网验收 | 已提交部署报名，等待工作组提供展示地址 |
+| 公网验收 | 已在课程工作组提供的[展示地址](https://pg.talang.team/g/32/)实测通过 |
 
 更多操作、讲解和展示准备见 [学习与展示指南](GUIDE.md)。
