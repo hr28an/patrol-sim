@@ -1,0 +1,100 @@
+name: Publish verified patrol demo
+on:
+  push:
+    branches: [deploy/publish-demo]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      IMAGE: ghcr.io/hr28an/patrol-sim
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the Linux amd64 image
+        run: |
+          docker build --platform linux/amd64 \
+            --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+            --tag "$IMAGE:$GITHUB_SHA" .
+      - name: Push the image and pull it by digest
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE:$GITHUB_SHA"
+          reference=$(docker image inspect --format '{{index .RepoDigests 0}}' "$IMAGE:$GITHUB_SHA")
+          [[ "$reference" =~ ^ghcr\.io/hr28an/patrol-sim@sha256:[a-f0-9]{64}$ ]]
+          docker pull --platform linux/amd64 "$reference"
+          test "$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$reference")" = linux/amd64
+          printf 'PATROL_IMAGE_REF=%s\n' "$reference" >> "$GITHUB_ENV"
+      - name: Verify the published digest in Chromium
+        run: |
+          docker run --detach --name patrol-demo --publish 127.0.0.1:8080:8000 "$PATROL_IMAGE_REF"
+          curl --fail --silent --show-error --retry 15 --retry-all-errors --retry-delay 1 http://127.0.0.1:8080/api/state > /dev/null
+          npm install --no-save --package-lock=false playwright@1.56.1
+          npx playwright install --with-deps chromium
+          node <<'NODE'
+          const assert = require('node:assert/strict');
+          const { chromium } = require('playwright');
+          (async () => {
+            const browser = await chromium.launch();
+            const page = await browser.newPage();
+            const errors = [];
+            page.on('pageerror', error => errors.push(error.message));
+            try {
+              const origin = 'http://127.0.0.1:8080';
+              const mount = '/g/preview/';
+              await page.route(origin + '/**', async route => {
+                const url = new URL(route.request().url());
+                if (!url.pathname.startsWith(mount)) {
+                  await route.abort();
+                  return;
+                }
+                url.pathname = '/' + url.pathname.slice(mount.length);
+                const response = await route.fetch({ url: url.href });
+                await route.fulfill({ response });
+              });
+              await page.goto(origin + mount);
+              await page.locator('#map .robot').waitFor();
+              assert.equal(await page.locator('#map .cell').count(), 96);
+              assert.equal(await page.locator('#map .point').count(), 3);
+              assert.equal(await page.locator('#position').textContent(), '(1, 1)');
+
+              await page.getByRole('button', { name: '向右' }).click();
+              await page.waitForFunction(() => document.querySelector('#position').textContent === '(2, 1)');
+              assert.equal(await page.locator('#steps').textContent(), '1');
+              assert.equal(await page.locator('#battery').textContent(), '99%');
+
+              await page.keyboard.press('ArrowRight');
+              await page.waitForFunction(() => document.querySelector('#position').textContent === '(3, 1)');
+              await page.keyboard.press('ArrowRight');
+              await page.getByRole('status').filter({ hasText: '前方有障碍或地图边界' }).waitFor();
+              assert.equal(await page.locator('#position').textContent(), '(3, 1)');
+
+              await page.getByRole('button', { name: '开始自动巡检' }).click();
+              await page.locator('#map .path').first().waitFor();
+              await page.getByRole('button', { name: '停止巡检' }).click();
+              await page.getByRole('button', { name: '开始自动巡检' }).click();
+              await page.getByRole('status').filter({ hasText: '巡检完成，已到达全部 3 个巡检点' }).waitFor({ timeout: 45000 });
+              assert.equal(await page.locator('#position').textContent(), '(10, 6)');
+
+              await page.getByRole('button', { name: '重置' }).click();
+              await page.getByRole('status').filter({ hasText: '已重置' }).waitFor();
+              assert.equal(await page.locator('#position').textContent(), '(1, 1)');
+              assert.equal(await page.locator('#steps').textContent(), '0');
+              assert.deepEqual(errors, []);
+              console.log('Verified the map, manual controls, wall, automatic patrol, and reset in Chromium.');
+            } finally {
+              await browser.close();
+            }
+          })().catch(error => { console.error(error); process.exitCode = 1; });
+          NODE
+          printf 'Verified image: %s\n' "$PATROL_IMAGE_REF" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Show container log on failure
+        if: failure()
+        run: docker logs patrol-demo

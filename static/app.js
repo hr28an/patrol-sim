@@ -23,7 +23,7 @@ function render(s) {
 }
 function send(action) {
   const operation = queue.then(async () => {
-    const response = await fetch('/api/action', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(action)});
+    const response = await fetch('./api/action', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(action)});
     if (!response.ok) throw new Error('请求失败');
     const state = await response.json(); render(state); return state;
   });
@@ -62,4 +62,4 @@ document.addEventListener('keydown', e => {
   const direction = {ArrowUp:'up', ArrowDown:'down', ArrowLeft:'left', ArrowRight:'right'}[e.key];
   if (direction) { e.preventDefault(); if (!e.repeat) move(direction); }
 });
-fetch('/api/state').then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(render).catch(reportError);
+fetch('./api/state').then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(render).catch(reportError);
