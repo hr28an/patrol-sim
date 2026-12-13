@@ -4,7 +4,7 @@
 
 [![Test and container check](https://github.com/hr28an/patrol-sim/actions/workflows/ci.yml/badge.svg)](https://github.com/hr28an/patrol-sim/actions/workflows/ci.yml)
 
-**在线演示：尚未部署。** 部署成功后，请将真实访问地址写在这里。
+**在线演示：等待课程工作组部署并提供地址。** [部署报名 PR #32](https://github.com/Yhimhas/patrol-sim/pull/32) · [成果展示](#成果展示)
 
 ## 功能
 
@@ -33,7 +33,13 @@ docker build -t patrol-sim .
 docker run --rm -p 8000:8000 patrol-sim
 ```
 
-然后打开同一地址。本机（Windows，未安装 Docker）没有验证容器构建；GitHub Actions 已在 Ubuntu 上成功执行 `docker build` 并启动容器访问 `/api/state`，见下方验证记录。
+也可以直接拉取本次报名使用的公开 Linux/amd64 镜像：
+
+```bash
+docker run --rm --platform linux/amd64 -p 8000:8000 ghcr.io/hr28an/patrol-sim@sha256:4e7252bae81016de801db57c5fa69e084391fefb8a3607efb9c43244698fe37f
+```
+
+容器默认监听端口 `8000`，没有必填环境变量。打开 http://localhost:8000 即可操作，通过 `/api/state` 查看状态。
 
 ## 架构
 
@@ -53,15 +59,23 @@ GET `/api/state` 返回地图和状态。POST `/api/action` 接受 `{"action":"m
 
 `server.py` 是后端和 BFS；`static/` 是网页；`test_server.py` 是测试；`test_http.py` 是 HTTP 集成测试；`.github/workflows/ci.yml` 是 CI 配置；`Dockerfile` 用于容器化。请阅读 [学习与展示指南](GUIDE.md)。
 
-本地 Git 仓库用于版本管理；远程仓库：[hr28an/patrol-sim](https://github.com/hr28an/patrol-sim)。GitHub Actions 已实际运行并通过（见验证记录）；在线部署尚未进行。项目由 AI 辅助生成；请根据实际学习、修改和分工如实填写贡献，不要把未完成的工作写成自己的成果。
+这是由 `hr28an` 报名的个人项目。[学习与展示指南](GUIDE.md#个人参与与-ai-辅助)记录了个人参与内容及 Codex 的辅助范围。
 
 ## 验证记录
 
 - 2026-11-21，本机（Windows，Python 3.14）：`python -m unittest discover -v` 共 6 项单元及 HTTP 集成测试通过，覆盖障碍、路线、错误请求、三个巡检点及复位；`node --check static/app.js` 通过。
 - 2026-11-21，本机浏览器：实际点击验证手动移动、自动巡检三个点和复位。
 - 2026-11-22，GitHub Actions（Ubuntu，run [44922424754](https://github.com/hr28an/patrol-sim/actions/runs/44922424754)）：测试、JavaScript 语法检查、`docker build -t patrol-sim .`、启动容器并轮询 `http://127.0.0.1:8000/api/state`，全部步骤通过。
-- 2026-11-22，本机 Docker：**未验证**——本机没有安装 Docker，无法在本地复现构建与运行，容器相关结论只来自上述 CI 记录。
-- 在线演示：**未部署**，目前没有可访问地址。
+- 2026-12-13，[基础 CI](https://github.com/hr28an/patrol-sim/actions/runs/49096129758)通过。[镜像发布与浏览器验收](https://github.com/hr28an/patrol-sim/actions/runs/49096129726)按报名摘要拉取并启动容器，实测目录前缀下的地图加载、手动移动、障碍提示、自动巡检、停止与重置。
+- 公网验收将在课程工作组发放展示地址后进行。
+
+## 成果展示
+
+截图采集于本地运行的报名版本。[巡检操作顺序与说明](GUIDE.md#建议展示流程)。
+
+![巡迹控制台和虚拟园区巡检地图](docs/images/overview.png)
+
+[查看自动巡检执行中的规划路线](docs/images/patrol-running.png)。
 
 ## 对照考核目标
 
@@ -69,6 +83,6 @@ GET `/api/state` 返回地图和状态。POST `/api/action` 接受 `{"action":"m
 | --- | --- |
 | 基础版 | Web 页面、后端 API、二维地图、手动控制、状态反馈、本地 Git、CI 和 Docker 配置 |
 | 标准版选做 | BFS 路径规划、自动巡检与路线显示；附模拟距离和电量 |
-| 待完成 | 在本地安装 Docker 复现容器构建；按要求部署、制作截图或录屏；填写真实个人贡献 |
+| 公网验收 | 已提交部署报名，等待工作组提供展示地址 |
 
 更多操作、讲解和展示准备见 [学习与展示指南](GUIDE.md)。
